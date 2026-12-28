@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Таймер тренировки</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Тренировка"><meta name="theme-color" content="#151515" media="(prefers-color-scheme:dark)"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<style>
+@font-face{font-family:'Sofia Sans';font-weight:400 700;font-display:swap;src:url(t-cyr.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans';font-weight:400 700;font-display:swap;src:url(t-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:800;font-display:swap;src:url(n-cyr.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:800;font-display:swap;src:url(n-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#161616,#f5f5f3);--mut:light-dark(#5c5c5a,#b0b0ac);--line:light-dark(#d9d9d5,#3a3a38);--soft:light-dark(#efefec,#242423);--red:#cf1f2e;--blue:#1450b8;--yel:#ffd21f;--num:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sofia Sans',system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+#app{max-width:520px;margin:auto;min-height:100%;display:flex;flex-direction:column;gap:14px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+h1,h2,p{margin:0}h1{font:800 40px/1 var(--num)}h2{font:800 32px/1.02 var(--num)}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;background:var(--soft);padding:8px 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--red);color:#fff;font:800 30px/1 var(--num);min-height:72px;width:100%}
+.txt{background:none;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;gap:10px;align-items:center}.row>button{flex:1}.sp{justify-content:space-between}
+.mut{color:var(--mut)}.push{margin-top:auto}
+.clock{display:grid;gap:6px}.clock b{font:800 28px/1 var(--num)}
+.bar{height:10px;border-radius:5px;background:var(--soft);position:relative;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bar u{position:absolute;top:0;bottom:0;width:3px;background:var(--red)}
+.pick{display:grid;gap:10px}.pick button{display:grid;grid-template-columns:64px 1fr;gap:0 14px;align-items:center;text-align:left;padding:14px;font-weight:400}
+.pick button>b{font:800 52px/1 var(--num);grid-row:span 2;text-align:center}.pick strong{font:800 24px/1.05 var(--num)}.pick .next{background:var(--red);color:#fff}.pick .next .mut{color:#fff}
+.discs{display:flex;gap:8px;flex-wrap:wrap}.discs span{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font:800 19px/1 var(--num)}.discs .on{background:var(--blue);border-color:var(--blue);color:#fff}.discs .cur{border-color:var(--red)}
+.step{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px}.step button{min-height:64px;font:800 34px/1 var(--num);padding:0}
+.step label{text-align:center;color:var(--mut);font-size:14px}.step input{display:block;width:100%;border:0;background:none;text-align:center;font:800 62px/1 var(--num);color:var(--ink);padding:0}
+.plate{position:relative;width:min(100%,330px,46vh);min-width:210px;aspect-ratio:1;margin:auto}.plate svg{width:100%;height:100%;display:block}
+.plate div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff}.plate b{font:800 clamp(70px,25vw,112px)/.85 var(--num);font-variant-numeric:tabular-nums}.plate small{font-size:16px;font-weight:600}
+.plate.end div{color:#161616}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px}.warn{background:var(--yel);color:#161616}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line);padding:10px 0}li button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;background:none;padding:4px 0}li .n{font:800 22px/1.1 var(--num);white-space:nowrap}
+.ok{color:var(--mut);text-decoration:line-through}
+.chk{display:flex;gap:12px;align-items:center;min-height:44px}.chk input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+.fld{display:grid;gap:4px;flex:1;font-size:14px;color:var(--mut)}.fld input{height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:18px;color:var(--ink);width:100%}
+pre{margin:0;white-space:pre-wrap;font:15px/1.5 'Sofia Sans',sans-serif}
+a{color:inherit}
+</style></head><body><main id="app"><h1>Таймер тренировки</h1></main>
+<script>
+{
+// ---------- план: правится здесь ----------
+// id, название, подходы, повторы от-до, отдых сек, старт кг, шаг, единица, было, цель, подсказка, видео
+const X=(id,n,sets,lo,hi,rest,w,step,u,was,goal,tip,v)=>({id,n,sets,lo,hi,rest,w,step,u,was,goal,tip,v});
+const LIM=70,ALL=105,WARM=5;
+const PLAN={
+1:{t:'Спина, дельты, руки',b:[
+ [X('pull_wide','Верхний блок широким хватом',4,8,12,150,75,2.5,'кг','79×8–10','79×10','Чисто, без читинга. Лямки. Перед рабочими 1–2 лёгких подхода','3Nv_mzRBw7s')],
+ [X('hammer','Жим в хаммере на грудь',3,8,12,150,27.5,2.5,'кг на руку','30×8','30×12','Лопатки прижаты, вниз медленно','oDFaULuakvc')],
+ [X('lateral','Махи гантелей в стороны',4,10,15,75,18,1,'кг','20×10','20×12','Без рывка корпусом','KoeOhqqM1d4')],
+ [X('tri_v','Трицепс, V-рукоять',3,10,15,10,60,2.5,'кг','68×10','68×12','Суперсет: сразу после этого бицепс','jd5wDiU88p4'),
+  X('curl_inc','Бицепс на наклонной скамье',3,8,12,90,15,1,'кг','15×10','16×10','Плечо неподвижно','KL9KR73cV6k')],
+ [X('rear','Задняя дельта в пек-деке',3,12,15,75,64,2.5,'кг','68×10','68×14','Веди локтями','nD-n48fr0mQ')]]},
+2:{t:'Ноги, руки',b:[
+ [X('rdl','Румынская тяга',4,6,10,150,75,2.5,'кг','80×8','85×8','Лямки, спина ровная. Перед рабочими 2 лёгких подхода','xOeqJB4JqL4')],
+ [X('press_leg','Жим платформы',5,10,15,150,160,5,'кг','175×10','175×13','Колено болит: минус 20 кг и меньше глубина. Не прошло — пропусти','VyL_v_t1H3g')],
+ [X('leg_curl','Сгибание ног сидя',3,10,15,75,95,2.5,'кг','95×12','100×12','Добить до 15 повторов','potge_lzvXY')],
+ [X('ez','Штанга на бицепс, EZ-гриф',4,8,12,10,40,2.5,'кг','40×10–8','42,5×10','Суперсет: сразу после этого трицепс','2NpyvZPOJdo'),
+  X('tri_rope','Трицепс с канатом',4,10,15,90,0,2.5,'кг','не делал','+1–2 плитки','Вес подбери: 2 повтора в запасе','')]]},
+3:{t:'Грудь, спина, дельты',b:[
+ [X('press_inc','Жим гантелей на наклонной 30°',4,6,10,150,27.5,1,'кг','25×10','30×8','Нет 27,5 — бери 28. Перед рабочими 2 лёгких подхода','o4ogD9_ZMXs')],
+ [X('row','Горизонтальный блок узким хватом',4,8,12,150,79,2.5,'кг','79×10','84×10','Добить до 12 повторов. Лямки','l0RzzC6WVAM')],
+ [X('pull_nar','Верхний блок узким хватом',3,8,12,150,79,2.5,'кг','79×10','84×10','Добить до 12 повторов. Лямки','EOCla1NTico')],
+ [X('fly','Сведения в кроссовере',3,12,15,75,68,2.5,'кг','75×10','75×14','Растяжение вниз, без рывка','9gDREGvR23I')],
+ [X('lat_cable','Махи на нижнем блоке одной рукой',3,12,15,60,3,1,'плитки','3×12','4×12','Обе руки подряд — один подход','bOKumbFfeSM')]]}};
+const RIR=['вкатка, 3 повтора в запасе','2 повтора в запасе','1–2 повтора в запасе','1–2 повтора в запасе','1 повтор в запасе','разгрузка: подходов вдвое меньше'];
+const CARD=[20,20,25,25,30,20];
+// ---------- хранилище ----------
+const $=i=>document.getElementById(i),app=$('app'),now=()=>Date.now();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let A=get('tr21.active',null),LOG=get('tr21.log',[]),SET=get('tr21.set',{snd:true,lock:false}),view='main',db=null,sync='',armed='';
+if(!Array.isArray(LOG))LOG=[];
+const gone=new Set();let queue=Promise.resolve();
+const push=w=>{if(!db)return;const c=JSON.parse(JSON.stringify(w));queue=queue.then(()=>db.doc('workouts/'+c.id).set(c)).then(()=>{sync='';const l=LOG.find(x=>x.id===c.id);if(l&&!l.saved){l.saved=true;put('tr21.log',LOG)}},()=>{sync='Не сохранилось в облако, запись есть на телефоне'})};
+let tmr;const save=(fast)=>{put('tr21.active',A);if(A){clearTimeout(tmr);const w=A;tmr=setTimeout(()=>push(w),fast?0:1500)}};
+const done=()=>LOG.filter(w=>w.status==='done').sort((a,b)=>b.start-a.start);
+const blocks=w=>PLAN[w.plan].b;
+const ex=(w,id)=>blocks(w).flat().find(e=>e.id===id);
+const nSets=(w,e)=>{let n=e.sets;if(w.round===6)n=Math.ceil(n/2);if((w.cut||[]).includes(e.id))n=Math.max(1,n-1);return n};
+const S=(w,id)=>w.sets[id]||[];
+const last=id=>{for(const w of done())if(S(w,id).length)return{w,s:S(w,id)};return null};
+const f=n=>String(Math.round(n*100)/100).replace('.',',');
+// вес на следующий раз: все подходы дошли до верха — прибавка
+function advise(e){const l=last(e.id);if(!l)return{w:e.w,why:'Старт цикла'};
+ const top=Math.max(...l.s.map(s=>s.w)),full=l.s.length>=Math.ceil(e.sets/2)&&l.s.every(s=>s.w===top&&s.r>=e.hi);
+ if(full&&l.w.round!==6)return{w:top+e.step,why:'В прошлый раз все подходы по '+e.hi+'. Прибавляй, бери ближайшую плитку'};
+ return{w:top,why:'Вес тот же, добавляй повторы'}}
+const nextPlan=()=>{const d=done()[0];return d?d.plan%3+1:2};
+const roundOf=p=>Math.min(6,done().filter(w=>w.plan===p).length+1);
+// ---------- ход тренировки ----------
+const blockLeft=(w,b)=>b.some(e=>!w.skip.includes(e.id)&&S(w,e.id).length<nSets(w,e));
+function cur(w){let i=w.block;if(i==null||!blockLeft(w,blocks(w)[i]))i=blocks(w).findIndex(b=>blockLeft(w,b));if(i<0)return null;w.block=i;
+ let best=null;for(const e of blocks(w)[i]){if(w.skip.includes(e.id))continue;const n=S(w,e.id).length;if(n<nSets(w,e)&&(!best||n<best.n))best={e,n,i}}return best}
+function estimate(w){let s=0;blocks(w).forEach(b=>{let any=false,fresh=true;b.forEach(e=>{if(w.skip.includes(e.id))return;const l=nSets(w,e)-S(w,e.id).length;if(S(w,e.id).length)fresh=false;if(l>0){any=true;s+=l*(45+e.rest)}});if(any&&fresh)s+=90});return s*1000}
+function start(p){A={id:'w'+now().toString(36),plan:p,round:roundOf(p),start:now(),status:'active',phase:'warm',sets:{},skip:[],cut:[],block:0,rest:null,inp:{}};arm(WARM*60);A.rest={end:now()+WARM*6e4,len:WARM*60};save(true);draw()}
+function inp(){const c=cur(A);if(!c)return null;const k=c.e.id;if(!A.inp[k]){const s=S(A,k).at(-1),l=last(k);A.inp[k]={w:s?s.w:advise(c.e).w,r:s?s.r:l?l.s[0].r:c.e.lo}}return A.inp[k]}
+function log(){const c=cur(A),v=inp();if(!(v.w>0)){flash('Впиши вес');return}
+ (A.sets[c.e.id]??=[]).push({w:v.w,r:v.r,t:now()});A.lastSet=c.e.id;
+ if(!cur(A)){toCardio();return}
+ const n=cur(A);let len=c.e.rest;if(n.i!==c.i)len=Math.max(len,90);
+ A.phase='rest';A.rest={end:now()+len*1000,len};arm(len);save();draw()}
+function undo(){const a=S(A,A.lastSet);if(!a.length)return;const s=a.pop();A.inp[A.lastSet]={w:s.w,r:s.r};A.block=blocks(A).findIndex(b=>b.some(e=>e.id===A.lastSet));A.lastSet=null;A.phase='work';A.rest=null;hush();save();draw()}
+function work(){A.phase='work';A.rest=null;hush();save();draw()}
+function toCardio(){A.phase='ready';A.strEnd=now();A.rest=null;hush();save();draw()}
+const cardioMin=()=>Math.max(0,Math.min(CARD[A.round-1],Math.floor(ALL-(now()-A.start)/6e4)));
+function cardio(){const m=Math.max(cardioMin(),5);A.phase='cardio';A.cStart=now();A.rest={end:now()+m*6e4,len:m*60};arm(m*60);save();draw()}
+function finish(){A.cEnd=A.cStart?now():null;A.phase='fin';A.end=now();A.rest=null;hush();save();draw()}
+function store(){A.cardio={what:$('cw')?.value||'',min:+($('cm')?.value||0),hr:+($('ch')?.value||0)};A.status='done';const w=A;delete w.inp;delete w.rest;LOG=LOG.filter(x=>x.id!==w.id).concat(w);put('tr21.log',LOG);clearTimeout(tmr);A=null;put('tr21.active',null);push(w);view=w.id;draw()}
+// ---------- сигнал ----------
+let ac=null,au=null,fired=true,lock=null;
+function ctx(){try{if(navigator.audioSession)navigator.audioSession.type=SET.lock?'playback':'ambient';ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}}
+function beep(n=3){try{navigator.vibrate?.([200,100,200,100,400])}catch{}if(!SET.snd||!ac)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.28;o.frequency.value=i===n-1?1320:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25)}}
+// звуковой файл «тишина + сигнал»: играет и при погашенном экране
+function wav(sec){const R=8000,n=Math.ceil((sec+1.2)*R),b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,R,true);d.setUint32(28,R,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+ for(let k=0;k<3;k++)for(let i=0;i<R*.22;i++)b[44+Math.floor((sec+k*.3)*R)+i]=128+110*Math.sin(2*Math.PI*(k===2?1320:880)*i/R);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function hush(){fired=true;if(au){au.pause();URL.revokeObjectURL(au.src);au=null}}
+function arm(sec){hush();fired=false;ctx();awake();if(SET.lock&&SET.snd&&sec<=600){au=new Audio(wav(sec));au.play().catch(()=>{au=null})}}
+async function awake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch{lock=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(A&&A.phase!=='fin')awake();tick()}});
+// ---------- экраны ----------
+const mm=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},hm=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')},hhmm=t=>new Date(t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}),day=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'long'});
+const clock=()=>`<div class="clock"><div class="row sp"><span>Прошло <b id="el"></b></span><span id="fc" class="mut"></span></div><div class="bar"><i id="pb"></i><u style="left:${LIM/ALL*100}%"></u></div></div>`;
+const plate=l=>`<div class="plate" id="pl"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="var(--soft)"/><circle id="ring" cx="100" cy="100" r="93" fill="none" stroke="var(--red)" stroke-width="10" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 100 100)"/><circle id="face" cx="100" cy="100" r="86" fill="var(--blue)"/><circle cx="100" cy="100" r="77" fill="none" stroke="#0003" stroke-width="2.5"/></svg><div><b id="cd" role="timer"></b><small>${l}</small></div></div>`;
+const steps=(o,e,ids)=>[['w','вес, '+e.u,e.step],['r','повторы',1]].map(([k,l,s])=>`<div class="step"><button data-a="adj" data-k="${k}" data-d="${-s}" data-o="${o}" aria-label="${l} меньше">−</button><label>${l}<input id="${ids+k}" data-o="${o}" data-k="${k}" inputmode="decimal" autocomplete="off"></label><button data-a="adj" data-k="${k}" data-d="${s}" data-o="${o}" aria-label="${l} больше">+</button></div>`).join('');
+const target=o=>o==='last'?S(A,A.lastSet).at(-1):inp();
+const fill=()=>app.querySelectorAll('input[data-o]').forEach(i=>{if(i!==document.activeElement){const v=target(i.dataset.o)?.[i.dataset.k];i.value=v>0?f(v):''}});
+const list=w=>`<ul>${blocks(w).map((b,i)=>b.map(e=>{const s=S(w,e.id),sk=w.skip.includes(e.id),n=nSets(w,e);return`<li><button data-a="jump" data-i="${i}" data-id="${e.id}"><span class="${s.length>=n||sk?'ok':''}">${b.length>1?'Суперсет: ':''}${e.n}</span><span class="n">${sk?'пропуск':s.length+' / '+n}</span></button></li>`}).join('')).join('')}</ul>`;
+const col=w=>blocks(w).flat().map(e=>{const s=S(w,e.id);if(!s.length)return'—';const g=[];s.forEach(x=>{const l=g.at(-1);l&&l.w===x.w?l.r.push(x.r):g.push({w:x.w,r:[x.r]})});return g.map(x=>f(x.w)+'×'+x.r.join(',')).join(' / ')}).join('\n');
+const report=w=>'Тренировка Т'+w.plan+', круг '+w.round+', '+day(w.start)+'\n'+blocks(w).flat().map((e,i)=>e.n+': '+col(w).split('\n')[i]).join('\n')+'\nСиловая '+hm((w.strEnd||w.end)-w.start)+', всего '+hm(w.end-w.start)+'\n'+(w.cardio?.min?'Кардио: '+w.cardio.what+' '+w.cardio.min+' мин'+(w.cardio.hr?', пульс '+w.cardio.hr:''):'Без кардио');
+const inst=()=>navigator.standalone||matchMedia('(display-mode:standalone)').matches?'':'<p class="note warn">Поставь на экран «Домой», до первой тренировки: в Safari «Поделиться», затем «На экран Домой». Дальше открывай с иконки, сеть не нужна.</p>';
+function home(){const p=nextPlan();return`<h1>Таймер тренировки</h1>${inst()}<p class="mut">Силовая до 1:10, вместе с кардио до 1:45. Выбери тренировку, часы пойдут сразу.</p><div class="pick">${[p,p%3+1,(p%3+1)%3+1].map((k,i)=>{const n=PLAN[k].b.flat().length,r=roundOf(k);return`<button data-a="start" data-p="${k}" class="${i?'':'next'}"><b>Т${k}</b><strong>${PLAN[k].t}${i?'':' — следующая'}</strong><span class="mut">Круг ${r}: ${RIR[r-1]}. ${n} упражнений, кардио ${CARD[r-1]} мин</span></button>`}).join('')}</div>
+<div class="note"><label class="chk"><input type="checkbox" id="snd" ${SET.snd?'checked':''}>Звук в конце отдыха</label><label class="chk"><input type="checkbox" id="lck" ${SET.lock?'checked':''}>Сигнал и при погашенном экране (музыка на телефоне остановится)</label></div>
+<h2>История</h2>${done().length?`<ul>${done().map(w=>`<li><button data-a="open" data-id="${esc(w.id)}"><span>Т${w.plan}, ${day(w.start)}</span><span class="n">${hm(w.end-w.start)}</span></button></li>`).join('')}</ul>`:'<p class="mut">Пока пусто. После первой тренировки здесь будут веса, повторы и время.</p>'}<p class="mut" id="sy"></p>`}
+function detail(w){return`<button class="txt" data-a="home" style="align-self:start;padding-left:0">К тренировкам</button><h1>Т${w.plan}, ${day(w.start)}</h1><p>Всего ${hm(w.end-w.start)}, силовая ${hm((w.strEnd||w.end)-w.start)}. ${w.cardio?.min?`Кардио: ${esc(w.cardio.what)} ${+w.cardio.min} мин${w.cardio.hr?', пульс '+(+w.cardio.hr):''}.`:'Без кардио.'}</p><ul>${blocks(w).flat().map((e,i)=>`<li class="row sp"><span>${e.n}</span><span class="n">${esc(col(w).split('\n')[i])}</span></li>`).join('')}</ul><button class="go" data-a="share" data-id="${esc(w.id)}">Отправить боту</button><button data-a="copy" data-id="${esc(w.id)}">Скопировать столбец для таблицы</button><button class="txt" data-a="del" data-id="${esc(w.id)}">${armed===w.id?'Точно удалить? Нажми ещё раз':'Удалить запись'}</button>`}
+function workView(){const c=cur(A);if(!c){toCardio();return''}const e=c.e,n=nSets(A,e),l=last(e.id),a=advise(e),b=blocks(A)[c.i];
+return clock()+`<div id="over"></div><div><h2>${e.n}</h2><p class="mut">${b.length>1?'Суперсет. ':''}Подход ${c.n+1} из ${n}, ${e.lo}–${e.hi} повторов. ${RIR[A.round-1][0].toUpperCase()+RIR[A.round-1].slice(1)}</p></div><div class="discs">${Array.from({length:n},(_,i)=>`<span class="${i<c.n?'on':i===c.n?'cur':''}">${i<c.n?S(A,e.id)[i].r:i+1}</span>`).join('')}</div>${steps('inp',e,'i')}<p class="note">${c.n?'':a.why+'. '}Прошлый раз: ${l?f(l.s[0].w)+'×'+l.s.map(s=>s.r).join(','):e.was}. Цель ${e.goal}. ${e.tip}.${e.v?` <a href="https://youtu.be/${e.v}" target="_blank" rel="noopener">Техника</a>`:''}</p><button class="go push" data-a="log">Подход сделан</button><div class="row"><button data-a="list">Все упражнения</button><button data-a="skip">Пропустить</button></div>`}
+function restView(){const c=cur(A);if(!c){toCardio();return''}const e=ex(A,A.lastSet),nx=c.e,change=c.e.id!==A.lastSet,sup=change&&blocks(A)[c.i].includes(e);
+return clock()+plate(sup?'переход':'отдых')+`<div class="row"><button data-a="add" data-d="-15">−15 с</button><button data-a="add" data-d="30">+30 с</button></div><p class="note">Дальше: <b>${nx.n}</b>, подход ${c.n+1} из ${nSets(A,nx)}, ${f(A.inp[nx.id]?.w??advise(nx).w)||''} ${nx.u}</p>${e?`<details><summary>Записал ${f(S(A,e.id).at(-1).w)}×${S(A,e.id).at(-1).r}. Поправить</summary>${steps('last',e,'l')}<button class="txt" data-a="undo">Отменить этот подход</button></details>`:''}<button class="go push" data-a="work">К подходу</button>`}
+const TXT={warm:()=>clock()+`<h2>Разминка</h2>`+plate('осталось')+`<p class="note">3 минуты вело или ходьбы, плечи, таз, затем лёгкие подходы первого упражнения: ${blocks(A)[0][0].n}.</p><button class="go push" data-a="work">К силовой</button><button class="txt" data-a="abort">${armed==='abort'?'Точно? Нажми ещё раз':'Отменить тренировку'}</button>`,
+work:workView,rest:restView,
+ready:()=>clock()+`<h1>Силовая закончена</h1><p>${hm(A.strEnd-A.start)} из ${hm(LIM*6e4)}. ${cardioMin()>=5?`На кардио ${cardioMin()} мин, чтобы уйти в 1:45.`:'Время вышло, на кардио его не осталось.'}</p><p class="note">Вело, эллипс или ходьба в горку. Пульс 110–129, можешь говорить фразами. Без бега.</p><div class="push" style="display:grid;gap:10px">${cardioMin()>=5?'<button class="go" data-a="cardio">Начать кардио</button>':''}<button data-a="finish">Закончить без кардио</button><button class="txt" data-a="list">Вернуться к упражнениям</button></div>`,
+cardio:()=>clock()+`<h2>Кардио</h2>`+plate('осталось')+`<p class="note">Пульс 110–129. Боль в груди, сбой ритма, темнеет в глазах — остановись. Не проходит за несколько минут — 103.</p><button class="go push" data-a="finish">Закончить</button>`,
+fin:()=>`<h1>Готово, ${hm(A.end-A.start)}</h1><p>${A.cEnd?'Запиши кардио.':'Без кардио.'}</p>${A.cEnd?`<div class="row"><label class="fld">Что<input id="cw" value="вело"></label><label class="fld">Минут<input id="cm" inputmode="numeric" value="${Math.round((A.cEnd-A.cStart)/6e4)}"></label><label class="fld">Пульс<input id="ch" inputmode="numeric" placeholder="120"></label></div>`:''}<ul>${blocks(A).flat().map((e,i)=>`<li class="row sp"><span>${e.n}</span><span class="n">${col(A).split('\n')[i]}</span></li>`).join('')}</ul><button class="go push" data-a="store">Сохранить</button>`};
+function draw(){let h;const w=LOG.find(x=>x.id===view);
+ if(w)h=detail(w);else if(!A)h=home();else if(view==='list')h=clock()+`<h2>Упражнения</h2><p class="mut">Тренажёр занят — выбери другое, к этому вернёшься позже.</p>${list(A)}<button data-a="back" class="push">Назад</button><button data-a="toc">Закончить силовую</button>`;else h=TXT[A.phase]();
+ if(h==='')return;app.innerHTML=h;fill();tick();const y=$('sy');if(y)y.textContent='Записи хранятся на этом телефоне. Чтобы их разобрали, после тренировки отправь её боту.';put('tr21.set',SET)}
+function flash(t){let e=$('fl');if(!e){e=document.createElement('p');e.id='fl';e.className='note warn';e.setAttribute('role','status');app.prepend(e)}e.textContent=t;setTimeout(()=>e.remove(),2500)}
+const setH=(id,h)=>{const e=$(id);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
+function tick(){if(!A)return;const t=now()-A.start,e=$('el');
+ if(e){e.textContent=hm(t);$('pb').style.width=Math.min(100,t/6e4/ALL*100)+'%';
+  if(['warm','work','rest'].includes(A.phase)){const add=A.rest?Math.max(0,A.rest.end-now()):0,fin=t+estimate(A)+add;$('fc').textContent='силовая до '+hhmm(A.start+fin);
+   const can=blocks(A).flat().filter(x=>x.rest<=90&&!A.cut.includes(x.id)&&!A.skip.includes(x.id)&&S(A,x.id).length<nSets(A,x)&&nSets(A,x)>2);
+   setH('over',fin>LIM*6e4&&can.length?`<div class="note warn"><p>Не укладываешься в 1:10, лишних ${Math.ceil(fin/6e4-LIM)} мин.</p><button data-a="cut" style="background:#161616;color:#fff;margin-top:8px;width:100%">Убрать по подходу в изоляции</button></div>`:'')}
+  else $('fc').textContent='конец в '+hhmm(A.start+ALL*6e4)}
+ if(A.rest){const l=A.rest.end-now(),c=$('cd');if(c){const o=l<0&&A.phase==='rest';c.textContent=o?'+'+mm(-l):mm(l);$('ring').setAttribute('stroke-dasharray',Math.max(0,Math.min(100,l/A.rest.len/10))+' 100');const z=l<=10000;$('pl').classList.toggle('end',z);$('face').setAttribute('fill',z?'var(--yel)':'var(--blue)')}
+  if(l<=0&&!fired){fired=true;if(l>-3000&&!(au&&!au.paused))beep();else try{navigator.vibrate?.(400)}catch{}}}}
+setInterval(tick,250);
+// ---------- нажатия ----------
+const ACT={start:d=>{view='main';start(+d.p)},work,log,undo,finish,store,cardio,
+ adj:d=>{const v=target(d.o);v[d.k]=Math.max(0,Math.round((v[d.k]+ +d.d)*100)/100);document.activeElement?.blur?.();save();fill()},
+ add:d=>{A.rest.end=Math.max(now(),A.rest.end+d.d*1000);A.rest.len=Math.max(A.rest.len,(A.rest.end-now())/1000);arm(Math.max(0,(A.rest.end-now())/1000));save();tick()},
+ skip:()=>{const c=cur(A);A.skip.push(c.e.id);if(!cur(A))toCardio();else{save();draw()}},
+ list:()=>{view='list';draw()},back:()=>{view='main';draw()},home:()=>{view='main';armed='';draw()},toc:()=>{view='main';toCardio()},
+ jump:d=>{const e=ex(A,d.id);if(S(A,e.id).length>=nSets(A,e)){flash('Здесь все подходы сделаны');return}A.skip=A.skip.filter(x=>x!==d.id);A.block=+d.i;view='main';if(A.phase!=='rest')work();else{save();draw()}},
+ cut:()=>{blocks(A).flat().forEach(e=>{if(e.rest<=90&&nSets(A,e)>2&&S(A,e.id).length<nSets(A,e))A.cut.push(e.id)});save();if(!cur(A))toCardio();else draw()},
+ abort:()=>{if(armed!=='abort'){armed='abort';draw();return}armed='';const id=A.id;gone.add(id);A=null;hush();clearTimeout(tmr);put('tr21.active',null);if(db)queue=queue.then(()=>db.doc('workouts/'+id).delete()).catch(()=>{});draw()},
+ open:d=>{view=d.id;armed='';draw();scrollTo(0,0)},
+ copy:async d=>{const t=col(LOG.find(x=>x.id===d.id));try{await navigator.clipboard.writeText(t);flash('Скопировано. Встань в таблице на первую ячейку круга и вставь')}catch{const p=document.createElement('pre');p.className='note';p.textContent=t;app.append(p);flash('Скопируй текст внизу вручную')}},
+ share:async d=>{const w=LOG.find(x=>x.id===d.id),t=report(w);try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);flash('Скопировано, вставь в чат с ботом')}}catch(e){if(e.name!=='AbortError')flash('Не вышло отправить, скопируй столбец')}},
+ del:d=>{if(armed!==d.id){armed=d.id;draw();return}armed='';gone.add(d.id);LOG=LOG.filter(x=>x.id!==d.id);put('tr21.log',LOG);if(db)queue=queue.then(()=>db.doc('workouts/'+d.id).delete()).catch(()=>{sync='Из облака не удалилось'});view='main';draw()}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){ctx();ACT[b.dataset.a](b.dataset)}});
+app.addEventListener('input',e=>{const i=e.target;if(i.dataset.o){const n=parseFloat(i.value.replace(',','.'));target(i.dataset.o)[i.dataset.k]=n>=0?n:0;save()}});
+app.addEventListener('focusin',e=>{if(e.target.dataset?.o)e.target.select()});
+app.addEventListener('change',e=>{if(e.target.id==='snd')SET.snd=e.target.checked;if(e.target.id==='lck')SET.lock=e.target.checked;put('tr21.set',SET)});
+// ---------- облако ----------
+const boot=d=>{if(d&&d.A&&!A){A=d.A;LOG=d.LOG||LOG}draw()};
+draw();navigator.storage?.persist?.().catch?.(()=>{});navigator.serviceWorker?.register('sw.js');
+function draw0(){if(!A||!app.children.length||(A&&view==='main'&&!$('el')&&A.phase!=='fin'))draw()}
+}
+</script></body></html>
