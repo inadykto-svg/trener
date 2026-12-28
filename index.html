@@ -2,56 +2,69 @@
 <html lang="ru"><head><meta charset="utf-8">
 <title>Таблица тренировок</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Тренировка"><meta name="theme-color" content="#134f5c">
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Тренировка"><meta name="theme-color" content="#0c2227">
 <style>
 @font-face{font-family:'Sofia Sans';font-weight:400 700;font-display:swap;src:url(t-cyr.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Sofia Sans';font-weight:400 700;font-display:swap;src:url(t-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
 @font-face{font-family:'Sofia Sans Extra Condensed';font-weight:800;font-display:swap;src:url(n-cyr.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Sofia Sans Extra Condensed';font-weight:800;font-display:swap;src:url(n-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
 
-:root{--teal:#134f5c;--grn:#b6d7a8;--red:#ea9999;--lite:#d9ead3;--org:#ff6d01;--line:#7f9f9f;--ink:#111;--num:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif}
+:root{--bg:#0c2227;--up:#17363d;--up2:#24494f;--fg:#f3f8f4;--mut:#a9c0c0;--ink:#0b1a1d;--grn:#bfe8a4;--red:#ffadb5;--lite:#e3efdc;--org:#ff7a1a;--num:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.3 'Sofia Sans',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-text-size-adjust:100%}
-h1,h2,p{margin:0}h2{font:800 27px/1.05 var(--num)}
-button,input{font:inherit;color:inherit}button{border:0;border-radius:10px;min-height:44px;background:#e9eeee;padding:6px 12px;font-weight:600;cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--org);outline-offset:1px}
-header{background:var(--teal);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0;display:flex;gap:6px;align-items:end}
-header button{flex:1;background:#ffffff26;color:#fff;border-radius:10px 10px 0 0;font:800 22px/1 var(--num);min-height:50px}header button small{display:block;font:600 13px/1.2 'Sofia Sans',sans-serif;margin-top:3px}header [aria-selected=true]{background:#fff;color:var(--teal)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 'Sofia Sans',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h2,p{margin:0}h2{font:800 40px/.92 var(--num);text-wrap:balance}
+a{color:inherit}
+button,input{font:inherit;color:inherit}button{border:0;border-radius:14px;min-height:46px;background:var(--up);padding:6px 14px;font-weight:600;cursor:pointer;touch-action:manipulation;transition:transform .12s}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;display:flex;gap:4px}
+header button{flex:1;background:none;color:var(--mut);font:800 34px/.85 var(--num);min-height:62px;padding:8px 4px}header button small{display:block;font:600 13px/1.2 'Sofia Sans',sans-serif;margin-top:4px}header [aria-selected=true]{background:var(--fg);color:var(--ink)}
 main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
-.tip{padding:10px 12px;background:var(--lite)}
-.wrap{overflow-x:auto}
-table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px}
-th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center;background:var(--bg)}
-th{background:var(--teal);color:#fff;font-size:14px;padding:8px 4px;line-height:1.15}th small{display:block;font-weight:400;font-size:13px}
-th.now{background:var(--org);color:#111}
-.n{position:sticky;left:0;z-index:1;width:150px;min-width:150px;text-align:left}
-.n button,td button{width:100%;height:100%;min-height:86px;border-radius:0;background:none;padding:6px;font-weight:600;line-height:1.2}
-.n button{display:grid;grid-template-columns:46px 1fr;gap:2px 7px;align-items:center;text-align:left}
-.n i{width:46px;height:46px;border-radius:6px;background:#fff center left/200% 100% no-repeat;grid-row:span 2}.n b{font-size:14px;line-height:1.1}.n span{font-size:13px;font-weight:400}
-.c{min-width:103px;width:103px}.c small{display:block;font-weight:400;font-size:13px}.now2 button{box-shadow:inset 0 0 0 3px var(--org)}.ghost{color:#3d5a3d;font-weight:400}
-.a .ghost{color:#6d2626}tr{--bg:var(--grn)}tr.a{--bg:var(--red)}tr.k{--bg:var(--lite)}tr.k button{min-height:56px}
-.sec{padding:14px 12px;display:grid;gap:10px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}ol{margin:0;padding-left:20px}ol li{margin-bottom:6px}
-.chk{display:flex;gap:12px;align-items:center;min-height:44px}.chk input{width:24px;height:24px;flex:none;accent-color:var(--teal)}
-#ed{position:fixed;inset:0;bottom:var(--dock,0px);background:#fff;overflow:auto;z-index:5;display:none}#ed.on{display:block}
-.top{position:sticky;top:0;z-index:2;background:var(--teal);color:#fff;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px}.top button{background:#ffffff26;color:#fff}
-.ex{padding:12px;display:grid;gap:9px;border-bottom:8px solid var(--lite)}.pic{width:100%;height:min(24vh,190px);object-fit:contain;display:block}
-.set{display:grid;grid-template-columns:22px 1fr 1fr 52px;gap:8px;align-items:center;padding:5px 6px;margin:0 -6px;border-radius:12px}
-.set.cur{background:#ffe3cc}.set.ok{background:var(--grn)}
-.st{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.st button{padding:0;border-radius:0;font-size:22px;min-height:48px;background:#e9eeee}.st input{width:100%;height:48px;border:0;background:none;text-align:center;font:800 27px/1 var(--num);padding:0}
-.tick{min-height:50px;font-size:24px;padding:0;background:#fff;border:2px solid var(--teal);color:var(--teal)}.ok .tick{background:var(--teal);color:#fff}
-.hd{display:grid;grid-template-columns:22px 1fr 1fr 52px;gap:8px;font-size:13px;text-align:center;color:#444}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button[aria-pressed=true]{background:var(--teal);color:#fff}
-.in{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;width:100%;font-size:16px;background:#fff}
-.mut{color:#444;font-size:15px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.big{background:var(--teal);color:#fff;min-height:54px;font-size:18px}
-footer{background:#111;color:#fff;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:6;position:relative}
-footer button{background:#333;color:#fff}footer .go{background:var(--org);color:#111;font-size:18px;min-height:52px}
-footer.rest{background:#1450b8}footer.rest button{background:#ffffff2e}footer.end{background:#ffd21f;color:#111}footer.end button{background:#0000001f;color:#111}
-#cd{font:800 60px/.85 var(--num);font-variant-numeric:tabular-nums;flex:none!important;min-width:104px}.lbl{font-size:15px;line-height:1.2}.lbl b{display:block;font-size:17px}
-.bar{height:5px;background:#ffffff40;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
-.warn{color:#ffd21f}
-#fl{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:#111;color:#fff;padding:12px 14px;border-radius:12px;z-index:9}
+.tip{margin:0 8px 8px;padding:12px 14px;background:var(--up);border-radius:16px}
+.wrap{overflow-x:auto;scrollbar-width:none}.wrap::-webkit-scrollbar{display:none}
+table{border-collapse:separate;border-spacing:0;width:100%;height:1px}
+th,td{padding:2px;text-align:center;background:var(--bg);height:100%}
+th{font:800 20px/1 var(--num);color:var(--fg);padding:6px 2px 8px;height:auto}th small{display:block;font:400 13px/1.2 'Sofia Sans',sans-serif;color:var(--mut);margin-top:2px}
+th.now{color:var(--org)}th.now small{color:var(--org)}th.n{padding-left:14px}
+.n{position:sticky;left:0;z-index:1;width:166px;min-width:166px;text-align:left;padding-left:6px}
+.t{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:92px;border-radius:16px;background:var(--row);color:var(--ink);padding:6px 4px;font-weight:600;line-height:1.15}
+.n .t{align-items:flex-start;padding:8px 10px}
+.n button.t{display:grid;grid-template-columns:52px 1fr;gap:3px 8px;align-content:center;align-items:center;text-align:left;padding:6px 8px 6px 4px}
+.n i{width:52px;height:64px;background:center left/200% auto no-repeat;background-size:auto 60px;background-position:left center;mix-blend-mode:multiply;grid-row:span 2}
+.n b{font:800 19px/.95 var(--num);align-self:end}.n span{font-size:13px;font-weight:400;align-self:start}.n div.t b{align-self:start;margin-bottom:3px}.nw{white-space:nowrap}
+.c{min-width:106px;width:106px}
+.v{font:800 34px/.9 var(--num);display:block}.v.m{font-size:23px}.v+.x,.x{font-size:14px;font-weight:600;display:block}.x+.v{margin-top:4px}.t small{display:block;font-size:13px;font-weight:400;margin-top:3px}
+.plan .t{background:var(--up);color:var(--fg)}.plan .v{font-size:26px}
+.todo .t{background:var(--org)}.now2:not(.todo) .t{box-shadow:inset 0 0 0 3px var(--org)}
+tr{--row:var(--grn)}tr.a{--row:var(--red)}tr.k{--row:var(--lite)}tr.k .t{min-height:62px}tr .e .t{opacity:.34}
+.sec{padding:16px 10px 20px;display:grid;gap:10px}summary{min-height:46px;display:flex;align-items:center;font-weight:600;cursor:pointer}ol{margin:0;padding-left:20px}ol li{margin-bottom:6px}
+.sec summary{justify-content:space-between;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'+';font-size:26px;font-weight:400;color:var(--mut)}[open]>summary::after{content:'−'}
+.chk{display:flex;gap:12px;align-items:center;min-height:46px}.chk input{width:24px;height:24px;flex:none;accent-color:var(--org)}
+#ed{position:fixed;inset:0;bottom:var(--dock,0px);background:var(--bg);overflow:auto;z-index:5;display:none}#ed.on{display:block;animation:up .24s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(36px)}}
+@media(prefers-reduced-motion:reduce){#ed.on{animation:none}button{transition:none}}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px 8px}
+.ex{padding:0 8px 18px;display:grid;gap:10px}
+.hero{background:var(--grn);color:var(--ink);border-radius:24px;padding:16px 14px 14px;display:grid;gap:8px}.hero.a{background:var(--red)}
+.pic{width:100%;height:min(23vh,184px);object-fit:contain;display:block;mix-blend-mode:multiply}
+.mut{color:var(--mut);font-size:15px}.ex>.mut{padding:0 6px}
+.set{display:grid;grid-template-columns:20px 1fr 1fr 58px;gap:7px;align-items:center;padding:7px 7px 7px 11px;border-radius:20px;background:var(--up)}.set>b{font:800 22px/1 var(--num)}
+.set.cur{background:var(--org);color:var(--ink)}.set.ok{background:var(--grn);color:var(--ink)}
+.st{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;border-radius:14px;overflow:hidden;background:#ffffff14}.cur .st,.ok .st{background:#ffffff59}
+.st button{padding:0;border-radius:0;font-size:24px;font-weight:400;min-height:54px;background:none}.st input{width:100%;height:54px;border:0;background:none;text-align:center;font:800 33px/1 var(--num);padding:0}
+.st input:focus-visible{outline-offset:-3px}
+.tick{min-height:54px;padding:0;background:#ffffff1f;display:grid;place-items:center}.tick svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.cur .tick,.ok .tick{background:var(--ink);color:#fff}.ok .tick{color:var(--grn)}
+.hd{display:grid;grid-template-columns:20px 1fr 1fr 58px;gap:7px;padding:0 7px 0 11px;font-size:13px;text-align:center;color:var(--mut);margin-bottom:-4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button[aria-pressed=true]{background:var(--fg);color:var(--ink)}
+.in{height:50px;border:0;border-radius:14px;padding:0 14px;width:100%;font-size:16px;background:var(--up);color:var(--fg)}.in::placeholder{color:var(--mut);opacity:1}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.big{background:var(--fg);color:var(--ink);min-height:56px;font-size:18px}
+footer{background:var(--bg);padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:6;position:relative;overflow:hidden;border-top:1px solid var(--up2)}
+footer>*{position:relative;z-index:1}footer .go{background:var(--org);color:var(--ink);font:800 27px/1 var(--num);min-height:62px;border-radius:18px}
+footer.rest{background:#1f4fe0;border-color:#1f4fe0;color:#fff}footer.rest button{background:#ffffff2b}footer.end{background:#ffd83a;border-color:#ffd83a;color:var(--ink)}footer.end button{background:#0000001c}
+#cd{font:800 88px/.8 var(--num);font-variant-numeric:tabular-nums;flex:none!important;min-width:142px;padding:8px 0 4px 6px}.lbl{font-size:15px;line-height:1.25;padding-left:6px}.lbl b{display:block;font-size:18px;line-height:1.15}
+.bar{position:absolute!important;inset:0;z-index:0!important}.bar i{display:block;height:100%;background:#00000030}.end .bar i{background:#00000014}
+.warn{color:#ffd83a}
+#fl{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));background:var(--fg);color:var(--ink);font-weight:600;padding:14px 16px;border-radius:16px;z-index:9}
 </style></head><body><header role="tablist"></header><main></main><section id="ed" aria-label="Упражнение"></section><footer></footer>
 <script>
 {
@@ -98,6 +111,10 @@ const prev=(p,r,id)=>{for(let i=r-1;i>0;i--){const c=D.c[K(p,i,id)];if(oks(c).le
 function sugg(p,r,e){const v=prev(p,r,e.id),n=nSets(e,r);if(!v)return{s:Array.from({length:n},()=>({w:e.w,r:e.lo})),t:'Цикл 20: '+e.was+'. Начинаем с '+(e.w?f(e.w):'подбора веса')};
  const o=oks(v.c),full=v.r!==6&&o.length>=nSets(e,v.r)&&o.every(s=>s.r>=e.hi);
  return{s:Array.from({length:n},(_,i)=>{const s=o[Math.min(i,o.length-1)];return full?{w:s.w+e.step,r:e.lo}:{w:s.w,r:s.r}}),t:'Круг '+v.r+': '+fmt(v.c)+(v.c.n?', '+v.c.n:'')+'. '+(full?'Все подходы дошли до верха, вес прибавлен':'Вес тот же, добавляй повторы')}}
+// вид ячейки: крупный вес, под ним повторы. На входе запись «75×8,8 / 80×6»
+const big=t=>{const g=String(t).split(' / ');return g.map(x=>{const m=x.match(/^([\d,+–]+)×(.+)$/);return m?`<span class="v ${g.length>1?'m':''}">${m[1]}</span><span class="x">×${m[2].replace(/,(?=\d)/g,',<wbr>')}</span>`:`<span class="x">${x}</span>`}).join('')};
+const nb=t=>t.replace(/ (с|на|в) /g,' $1&nbsp;').replace(/(EZ|пек)-/,'$1&#8288;-&#8288;');
+const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>';
 const view=(p,r,e)=>D.c[K(p,r,e.id)]||{s:sugg(p,r,e).s,n:''};
 const cell=(p,r,e)=>D.c[K(p,r,e.id)]??={s:sugg(p,r,e).s.map(s=>({...s})),n:''};
 // ---------- сигнал ----------
@@ -118,15 +135,15 @@ function table(jump){const cr=curR(P),old=q('.wrap')?.scrollLeft||0,y=q('main').
  q('header').innerHTML=[1,2,3].map(p=>`<button role="tab" data-a="tab" data-p="${p}" aria-selected="${p===P}">Т${p}<small>${D.run?.p===p?'идёт':p===nextP()&&!D.run?'следующая':PLAN[p].t}</small></button>`).join('');
  const any=Object.keys(D.c).length;
  q('main').innerHTML=(any?'':`<p class="tip"><b>Это твоя таблица.</b> Тапни ячейку в оранжевой колонке, поставь вес и повторы в каждом подходе и нажимай ✓. Отдых включится сам.</p>`)
- +`<div class="wrap"><table><thead><tr><th class="n" style="z-index:2">Упражнение</th><th class="c">Цикл 20</th>${R6.map(r=>`<th class="c ${r===cr?'now':''}">Круг ${r}<small>${M(P,r).end?day(M(P,r).start||M(P,r).end):RIR[r-1]}</small></th>`).join('')}<th class="c">Цель</th></tr></thead><tbody>`
- +PLAN[P].b.map((b,bi)=>b.map((e,i)=>`<tr class="${e.a?'a':''}"><td class="n"><button data-a="open" data-b="${bi}" data-r="${cr}"><i style="background-image:url(${e.id}.png)"></i><b>${b.length>1?(bi+1)+'АБ'[i]+'. ':''}${e.n}</b><span>${nSets(e,cr)} × ${e.lo}–${e.hi}</span></button></td><td class="c">${e.was}</td>${R6.map(r=>{const c=D.c[K(P,r,e.id)],t=fmt(c),n=c?.n;return`<td class="c ${r===cr?'now2':''}"><button data-a="open" data-b="${bi}" data-r="${r}" aria-label="${e.n}, круг ${r}">${t.replace(/,(?=\d+(,|$| ))/g,',<wbr>')||(r===cr?`<span class="ghost">${(w=>w?'ставь '+f(w):'подбери вес')(view(P,r,e).s[0].w)}</span>`:'')}${n?`<small>${esc(n)}</small>`:''}</button></td>`}).join('')}<td class="c">${e.goal}</td></tr>`).join('')).join('')
- +`<tr class="k"><td class="n" style="padding:8px"><b>Кардио</b><br><span>${CARD[cr-1]} мин, пульс 110–129</span></td><td class="c">—</td>${R6.map(r=>`<td class="c ${r===cr?'now2':''}"><button data-a="card" data-r="${r}" aria-label="Кардио, круг ${r}">${cardT(M(P,r).cardio)||(r===cr?'<span class="ghost">записать</span>':'')}</button></td>`).join('')}<td class="c"></td></tr>`
- +`<tr class="k"><td class="n" style="padding:8px"><b>Время всего</b><br><span>не больше 1:45</span></td><td class="c">—</td>${R6.map(r=>`<td class="c">${M(P,r).end&&M(P,r).start?hm(M(P,r).end-M(P,r).start):''}</td>`).join('')}<td class="c">1:45</td></tr></tbody></table></div>
+ +`<div class="wrap"><table><thead><tr><th class="n">Упражнение</th><th class="c">Цикл 20</th>${R6.map(r=>`<th class="c ${r===cr?'now':''}">Круг ${r}<small>${M(P,r).end?day(M(P,r).start||M(P,r).end):RIR[r-1]}</small></th>`).join('')}<th class="c">Цель</th></tr></thead><tbody>`
+ +PLAN[P].b.map((b,bi)=>b.map((e,i)=>`<tr class="${e.a?'a':''}"><td class="n"><button class="t" data-a="open" data-b="${bi}" data-r="${cr}"><i style="background-image:url(${e.id}.png)"></i><b>${b.length>1?(bi+1)+'АБ'[i]+'. ':''}${nb(e.n)}</b><span>${nSets(e,cr)} × ${e.lo}–${e.hi}</span></button></td><td class="c plan"><div class="t">${big(e.was)}</div></td>${R6.map(r=>{const c=D.c[K(P,r,e.id)],t=fmt(c),n=c?.n;const w=view(P,r,e).s[0].w;return`<td class="c ${r===cr?'now2':''} ${r===cr&&!t?'todo':''} ${!t&&!n&&r!==cr?'e':''}"><button class="t" data-a="open" data-b="${bi}" data-r="${r}" aria-label="${e.n}, круг ${r}">${t?big(t):r===cr?(w?`<span class="x">ставь</span><span class="v">${f(w)}</span>`:'<span class="x">подбери вес</span>'):''}${n?`<small>${esc(n)}</small>`:''}</button></td>`}).join('')}<td class="c plan"><div class="t">${big(e.goal)}</div></td></tr>`).join('')).join('')
+ +`<tr class="k"><td class="n"><div class="t"><b>Кардио</b><span>${CARD[cr-1]} мин, пульс 110–129</span></div></td><td class="c"></td>${R6.map(r=>`<td class="c ${r===cr?'now2':''} ${M(P,r).cardio?.min?'':r===cr?'todo':'e'}"><button class="t" data-a="card" data-r="${r}" aria-label="Кардио, круг ${r}">${cardT(M(P,r).cardio)||(r===cr?'записать':'')}</button></td>`).join('')}<td class="c"></td></tr>`
+ +`<tr class="k"><td class="n"><div class="t"><b>Время всего</b><span>не больше 1:45</span></div></td><td class="c"></td>${R6.map(r=>{const m=M(P,r),d=m.end&&m.start;return`<td class="c ${d?'':'e'}"><div class="t">${d?`<span class="v m">${hm(m.end-m.start)}</span>`:''}</div></td>`}).join('')}<td class="c plan"><div class="t"><span class="v m">1:45</span></div></td></tr></tbody></table></div>
  <div class="sec">${share(P)}<details><summary>Как пользоваться</summary><ol><li>Тапни ячейку упражнения. Вес у каждого подхода свой: меняй кнопками + и − или впиши число.</li><li>Сделал подход, жми ✓. Включится отдых, в конце будет сигнал.</li><li>Ошибся или хочешь поправить старый круг: тапни ячейку и исправь.</li><li>Розовые строки — якоря, по ним смотрим прогресс.</li></ol></details>
  <details><summary>Настройки</summary><label class="chk"><input type="checkbox" id="snd" ${SET.snd?'checked':''}>Звук в конце отдыха</label><label class="chk"><input type="checkbox" id="lck" ${SET.lock?'checked':''}>Сигнал и при погашенном экране (музыка на телефоне остановится)</label></details>
  <p class="mut">Записи хранятся на этом телефоне. В Google-таблицу сами не попадают. ${navigator.standalone||matchMedia('(display-mode:standalone)').matches?'':'Поставь приложение на экран «Домой» до первой записи: в Safari «Поделиться», затем «На экран Домой».'}</p>
  <p class="mut">Рисунки: <a href="https://github.com/everkinetic/data">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru">CC BY-SA 4.0</a>, уменьшены и сведены попарно.</p></div>`;
- const w=q('.wrap');w.scrollLeft=jump?(cr-1)*103:old;if(!jump)q('main').scrollTop=y}
+ const w=q('.wrap');w.scrollLeft=jump?(cr-1)*106:old;if(!jump)q('main').scrollTop=y}
 // круг, который можно отправить: последний с записями
 const sendR=p=>[...R6].reverse().find(r=>flat(p).some(e=>oks(D.c[K(p,r,e.id)]).length));
 const share=p=>{const r=sendR(p);return r?`<div class="row"><button class="big" data-a="send" data-r="${r}">Отправить круг ${r} боту</button></div><button data-a="copy" data-r="${r}">Скопировать круг ${r} столбцом для Google-таблицы</button>`:''};
@@ -136,14 +153,14 @@ const report=(p,r)=>{const m=M(p,r);return'Тренировка Т'+p+', кру�
 const st=(id,i,k,v,s,l)=>`<div class="st"><button data-a="adj" data-id="${id}" data-i="${i}" data-k="${k}" data-d="${-s}" aria-label="${l} меньше">−</button><input id="${id}-${i}-${k}" data-id="${id}" data-i="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${l}, подход ${i+1}" value="${v>0?f(v):''}"><button data-a="adj" data-id="${id}" data-i="${i}" data-k="${k}" data-d="${s}" aria-label="${l} больше">+</button></div>`;
 function edit(top){const o=$('ed');if(!E){o.className='';o.innerHTML='';return}const b=PLAN[P].b[E.b],B=PLAN[P].b,y=o.scrollTop;
  let cur=null;b.forEach(e=>{const i=view(P,E.r,e).s.findIndex(s=>!s.ok);if(i>=0&&(!cur||i<cur.i))cur={id:e.id,i}});
- o.innerHTML=`<div class="top"><button data-a="close">‹ Таблица</button><b>Т${P}, круг ${E.r}</b></div>`+b.map((e,x)=>{const c=view(P,E.r,e);return`<div class="ex"><h2>${b.length>1?'АБ'[x]+'. ':''}${e.n}</h2><img class="pic" src="${e.id}.png" alt="${e.n}: начало и конец движения" ${b.length>1?'style="height:min(15vh,120px)"':''}><p><b>${nSets(e,E.r)} × ${e.lo}–${e.hi}</b>, ${RIR[E.r-1]}, отдых ${e.rest>10?mm(e.rest*1000):'не нужен'}</p><p class="mut">${esc(sugg(P,E.r,e).t)}. ${e.tip}.${e.v?` <a href="https://youtu.be/${e.v}" target="_blank" rel="noopener">Видео</a>`:''}</p>
- <div class="hd"><span></span><span>${e.u}</span><span>повторы</span><span>готово</span></div>${c.s.map((s,i)=>`<div class="set ${s.ok?'ok':cur&&cur.id===e.id&&cur.i===i?'cur':''}"><b>${i+1}</b>${st(e.id,i,'w',s.w,e.step,'Вес')}${st(e.id,i,'r',s.r,1,'Повторы')}<button class="tick" data-a="tick" data-id="${e.id}" data-i="${i}" aria-pressed="${!!s.ok}" aria-label="Подход ${i+1} сделан">✓</button></div>`).join('')}
+ o.innerHTML=`<div class="top"><button data-a="close">‹ Таблица</button><b>Т${P}, круг ${E.r}</b></div>`+b.map((e,x)=>{const c=view(P,E.r,e);return`<div class="ex"><div class="hero ${e.a?'a':''}"><h2>${b.length>1?'АБ'[x]+'. ':''}${nb(e.n)}</h2><img class="pic" src="${e.id}.png" alt="${e.n}: начало и конец движения" ${b.length>1?'style="height:min(15vh,120px)"':''}><p><b>${nSets(e,E.r)} × ${e.lo}–${e.hi}</b>, ${RIR[E.r-1]}, отдых ${e.rest>10?mm(e.rest*1000):'не нужен'}</p></div><p class="mut">${esc(sugg(P,E.r,e).t)}. ${e.tip}.${e.v?` <a href="https://youtu.be/${e.v}" target="_blank" rel="noopener">Видео</a>`:''}</p>
+ <div class="hd"><span></span><span>${e.u}</span><span>повторы</span><span>готово</span></div>${c.s.map((s,i)=>`<div class="set ${s.ok?'ok':cur&&cur.id===e.id&&cur.i===i?'cur':''}"><b>${i+1}</b>${st(e.id,i,'w',s.w,e.step,'Вес')}${st(e.id,i,'r',s.r,1,'Повторы')}<button class="tick" data-a="tick" data-id="${e.id}" data-i="${i}" aria-pressed="${!!s.ok}" aria-label="Подход ${i+1} сделан">${TICK}</button></div>`).join('')}
  <div class="row"><button data-a="more" data-id="${e.id}">+ подход</button><button data-a="less" data-id="${e.id}">− подход</button></div>
  <div class="chips">${NOTES.map(n=>`<button data-a="note" data-id="${e.id}" data-n="${n}" aria-pressed="${c.n===n}">${n}</button>`).join('')}</div><input class="in" id="${e.id}-n" data-id="${e.id}" data-k="n" placeholder="Свой комментарий" aria-label="Комментарий" value="${esc(c.n)}"></div>`}).join('')
  +`<div class="sec row">${E.b?`<button data-a="open" data-b="${E.b-1}" data-r="${E.r}">‹ ${B[E.b-1][0].n}</button>`:''}${E.b<B.length-1?`<button class="big" data-a="open" data-b="${E.b+1}" data-r="${E.r}">${B[E.b+1][0].n} ›</button>`:'<button class="big" data-a="close">К таблице</button>'}</div>`;
  o.className='on';o.scrollTop=top?0:y}
 function cardForm(r){const c=M(P,r).cardio||{},min=c.min||(D.run?.cStart?Math.round((now()-D.run.cStart)/6e4):'');E=null;const o=$('ed');o.className='on';o.scrollTop=0;
- o.innerHTML=`<div class="top"><button data-a="close">‹ Таблица</button><b>Т${P}, круг ${r}</b></div><div class="ex"><h2>Кардио</h2><p class="mut">Вело, эллипс или ходьба в горку. Без бега.</p><div class="chips">${['вело','эллипс','ходьба'].map(w=>`<button data-a="what" data-w="${w}" aria-pressed="${(c.what||'вело')===w}">${w}</button>`).join('')}</div><div class="row"><label>Минут<input class="in" id="cm" inputmode="numeric" value="${esc(min)}"></label><label>Пульс<input class="in" id="ch" inputmode="numeric" value="${esc(c.hr||'')}"></label></div><button class="big" data-a="cardsave" data-r="${r}">Сохранить</button>${D.run&&D.run.p===P&&D.run.r===r?`<button data-a="cardsave" data-r="${r}" data-fin="1">Сохранить и закончить тренировку</button>`:''}</div>`}
+ o.innerHTML=`<div class="top"><button data-a="close">‹ Таблица</button><b>Т${P}, круг ${r}</b></div><div class="ex"><div class="hero"><h2>Кардио</h2><p>Вело, эллипс или ходьба в горку. Без бега.</p></div><div class="chips">${['вело','эллипс','ходьба'].map(w=>`<button data-a="what" data-w="${w}" aria-pressed="${(c.what||'вело')===w}">${w}</button>`).join('')}</div><div class="row"><label>Минут<input class="in" id="cm" inputmode="numeric" value="${esc(min)}"></label><label>Пульс<input class="in" id="ch" inputmode="numeric" value="${esc(c.hr||'')}"></label></div><button class="big" data-a="cardsave" data-r="${r}">Сохранить</button>${D.run&&D.run.p===P&&D.run.r===r?`<button data-a="cardsave" data-r="${r}" data-fin="1">Сохранить и закончить тренировку</button>`:''}</div>`}
 // ---------- нижняя панель ----------
 const left=()=>{const{p,r}=D.run;let s=0,n=0;PLAN[p].b.forEach(b=>{let l=0,did=false;b.forEach(e=>{const c=D.c[K(p,r,e.id)],d=oks(c).length,k=Math.max(0,(c?c.s.length:nSets(e,r))-d);if(d)did=true;l+=k*(45+e.rest);n+=k});s+=l+(l&&!did?90:0)});return{ms:s*1000,n}};
 const cMin=()=>Math.max(0,Math.min(CARD[D.run.r-1],Math.floor(ALL-(now()-D.run.start)/6e4)));
